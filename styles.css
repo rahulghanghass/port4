@@ -163,6 +163,12 @@ a { color: inherit; }
 .bot-route li:not(:last-child)::after { content: ""; position: absolute; left: 4.5px; top: 17px; bottom: 2px; width: 1px; background: var(--line-2); }
 .bot-route li:last-child { padding-bottom: 0; color: var(--text); }
 .bot-route li:last-child::before { background: var(--lime); }
+/* Desktop: the bot's route runs across as a row of steps */
+@media (min-width: 1025px) {
+  .bot-route { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .bot-route li { padding: 20px 0 0; }
+  .bot-route li:not(:last-child)::after { left: 16px; right: -12px; top: 7.5px; bottom: auto; width: auto; height: 1px; }
+}
 .ai-sub { margin-top: 88px; font: 400 13px/1.5 var(--mono); color: var(--muted); }
 .auto-row { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 20px; border-top: 1px solid var(--line-2); }
 .auto-row li { padding: 28px 28px 8px 0; }
@@ -235,6 +241,15 @@ a { color: inherit; }
    both inside the first screen */
 @media (min-width: 1025px) and (max-height: 900px) {
   .cases-head { margin-bottom: 24px; }
+  /* AI section fits one screen after the nav jump */
+  #ai .sec-head { margin-bottom: 28px; }
+  .ai-grid { gap: 16px; }
+  .ai-lead, .ai-card { padding: 24px 28px; }
+  .ai-fig { padding-top: 16px; font-size: clamp(56px, 11vh, 88px); }
+  .ai-lead h3 { margin-top: 14px; font-size: 19px; }
+  .ai-card h3 { margin-top: 14px; font-size: 18px; }
+  .ai-lead p:not(.case-n):not(.ai-fig), .ai-card p:not(.case-n) { margin-top: 8px; font-size: 14px; }
+  .bot-route { padding-top: 20px; }
   .hero {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center;
     max-width: 1360px; margin-inline: auto; padding: 24px var(--pad);
