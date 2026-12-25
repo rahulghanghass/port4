@@ -8,7 +8,7 @@ const OUTPUTS = ['Power BI', 'SSRS', 'Excel'];
 const LABEL_FONT = '500 12px "JetBrains Mono", Consolas, monospace';
 let W = 0, H = 0, vertical = false, paths = [], particles = [], running = false;
 // Boot: routes draw in order (sources, core, reports, leaders), then data starts flowing
-let boot = reduce ? 1 : 0, bootStart = 0;
+let boot = reduce || !('IntersectionObserver' in window) ? 1 : 0, bootStart = 0; // no observer: draw it complete
 const BOOT_MS = 1800;
 const phase = (a, b) => { const k = Math.max(0, Math.min(1, (boot - a) / (b - a))); return 1 - Math.pow(1 - k, 3); };
 const SPANS = { in: [0, 0.45], out: [0.35, 0.7], end: [0.6, 0.92] };
@@ -151,8 +151,9 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
+if (ctx) {
 layout(); draw();
-if (!reduce) {
+if (!reduce && 'IntersectionObserver' in window) {
   // Animate only while the canvas is on screen
   new IntersectionObserver(([e]) => {
     const was = running; running = e.isIntersecting;
@@ -162,14 +163,16 @@ if (!reduce) {
 if (!reduce) {
   canvas.addEventListener('pointermove', (e) => { const r = canvas.getBoundingClientRect(); pointer = { x: e.clientX - r.left, y: e.clientY - r.top }; });
   canvas.addEventListener('pointerleave', () => { pointer = null; });
+  addEventListener('scroll', () => { pointer = null; }, { passive: true }); // the canvas moved under a still pointer
 }
 let resizeTimer;
 addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { layout(); draw(); }, 120); });
 document.fonts?.ready.then(() => { layout(); draw(); }); // re-measure labels once the mono font is in
+}
 
 // ---- Stats: count up once when the band comes into view
 const fmt = (v, dec) => v.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-if (!reduce) {
+if (!reduce && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => entries.forEach((e) => {
     if (!e.isIntersecting) return;
     io.unobserve(e.target);
@@ -182,7 +185,12 @@ if (!reduce) {
     };
     requestAnimationFrame(step);
   }), { threshold: 0.6 });
-  document.querySelectorAll('[data-count]').forEach((el) => io.observe(el));
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) return;
+    el.textContent = (el.dataset.prefix || '') + fmt(0, +el.dataset.dec || 0) + (el.dataset.suffix || '');
+    io.observe(el);
+  });
 }
 
 // ---- Copy email
@@ -191,13 +199,15 @@ document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('
   try {
     await navigator.clipboard.writeText(btn.dataset.copy);
     note.textContent = 'Copied';
+    clearTimeout(note.timer); note.timer = setTimeout(() => { note.textContent = ''; }, 2500);
   } catch {
-    note.textContent = btn.dataset.copy; // clipboard blocked: show it so it can be copied by hand
+    clearTimeout(note.timer); note.textContent = btn.dataset.copy; // clipboard blocked: show it so it can be copied by hand
   }
 }));
 
 // ---- Motion: reveals, masked titles and the section marker. Off with reduced motion.
 if (!reduce && 'IntersectionObserver' in window) {
+  document.documentElement.classList.add('motion'); // reveal start states apply from here on
   // Hero lines rise out of their masks (CSS runs the animation)
   document.querySelectorAll('.display .line').forEach((l) => { l.innerHTML = `<span class="rise">${l.innerHTML}</span>`; });
 
@@ -264,13 +274,18 @@ if (!reduce && 'IntersectionObserver' in window) {
   const GLYPHS = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789<>/[]{}#*+=';
   // Mono labels decode from random glyphs, left to right; mono keeps the width steady
   const decode = (el, dur = 800) => {
+    if (getComputedStyle(el).display === 'none') return; // hidden labels stay untouched, so sibling order holds
     const final = el.textContent, t0 = performance.now();
+    const sr = document.createElement('span');
+    sr.className = 'sr-only'; sr.textContent = final;
+    el.after(sr); el.setAttribute('aria-hidden', 'true');
     const step = (now) => {
       const k = Math.min(1, (now - t0) / dur), done = Math.floor(k * final.length);
       el.textContent = k < 1
         ? [...final].map((ch, i) => (i < done || ch === ' ' ? ch : GLYPHS[(Math.random() * GLYPHS.length) | 0])).join('')
         : final;
       if (k < 1) requestAnimationFrame(step);
+      else { el.removeAttribute('aria-hidden'); sr.remove(); }
     };
     requestAnimationFrame(step);
   };

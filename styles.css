@@ -226,7 +226,7 @@ a { color: inherit; }
 .creds li span:last-child { font: 400 13px/1.6 var(--mono); color: var(--muted); text-align: right; }
 
 /* Contact: the one lime surface */
-.contact { background: var(--lime); color: var(--lime-ink); padding: 112px 0 40px; }
+.contact { background: var(--lime); color: var(--lime-ink); padding: 112px 0 40px; scroll-margin-top: -72px; }
 .meta-dark { color: rgba(10, 11, 16, 0.7); }
 .meta-dark span + span::before { color: rgba(10, 11, 16, 0.3); }
 .giant { margin-top: 24px; font: 500 clamp(64px, 14vw, 220px)/0.9 var(--display); letter-spacing: -0.06em; }
@@ -316,7 +316,7 @@ a { color: inherit; }
   .ai-sub, .protocol { margin-top: 64px; }
   .creds li { flex-direction: column; gap: 4px; }
   .creds li span:last-child { text-align: left; }
-  .contact { padding-top: 80px; }
+  .contact { padding-top: 80px; scroll-margin-top: -40px; }
   .foot { flex-direction: column; gap: 8px; margin-top: 72px; }
 }
 
@@ -329,7 +329,7 @@ a { color: inherit; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* Hero: each headline line rises out of its own mask, then the brackets lock onto the figure */
-  .js .display .line { animation: none; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .js .display .line { animation: none; overflow: hidden; padding: 0 0.15em 0.1em; margin: 0 -0.15em -0.1em; }
   .js .display .rise { display: inline-block; animation: mask-up 1000ms var(--ease) both; }
   .js .display .line + .line .rise { animation-delay: 120ms; }
   .js .display .cell::before { animation: lock-tl 500ms var(--ease) 950ms both; }
@@ -347,21 +347,21 @@ a { color: inherit; }
   .js .core.in .tok { opacity: 1; transform: none; }
 
   /* Help bot route: each step lights in order once the card arrives */
-  .js .bot-route li { opacity: 0; transform: translateX(-8px); transition: opacity 500ms var(--ease), transform 600ms var(--ease); transition-delay: calc(500ms + var(--s) * 220ms); }
-  .js .bot-route li::before { transition: background-color 300ms var(--ease); transition-delay: calc(700ms + var(--s) * 220ms); }
-  .js .ai-lead.in .bot-route li { opacity: 1; transform: none; }
-  .js .ai-lead.in .bot-route li::before { background: var(--lime); }
+  .motion .bot-route li { opacity: 0; transform: translateX(-8px); transition: opacity 500ms var(--ease), transform 600ms var(--ease); transition-delay: calc(500ms + var(--s) * 220ms); }
+  .motion .bot-route li::before { transition: background-color 300ms var(--ease); transition-delay: calc(700ms + var(--s) * 220ms); }
+  .motion .ai-lead.in .bot-route li { opacity: 1; transform: none; }
+  .motion .ai-lead.in .bot-route li::before { background: var(--lime); }
 
   /* Protocol: the line draws across, then each node lights in order */
-  .js .protocol::before { transform: scaleX(0); transform-origin: left; transition: transform 1400ms var(--ease); }
-  .js .protocol.in::before { transform: none; }
-  .js .protocol li > :not(.node) { opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
-  .js .protocol .node { transform: scale(0); transition: transform 500ms var(--ease), background-color 400ms var(--ease); }
-  .js .protocol.in li > :not(.node) { opacity: 1; transform: none; }
-  .js .protocol.in .node { transform: none; background: var(--lime); }
-  .js .protocol li:nth-child(1) > * { transition-delay: 200ms; }
-  .js .protocol li:nth-child(2) > * { transition-delay: 600ms; }
-  .js .protocol li:nth-child(3) > * { transition-delay: 1000ms; }
+  .motion .protocol::before { transform: scaleX(0); transform-origin: left; transition: transform 1400ms var(--ease); }
+  .motion .protocol.in::before { transform: none; }
+  .motion .protocol li > :not(.node) { opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
+  .motion .protocol .node { transform: scale(0); transition: transform 500ms var(--ease), background-color 400ms var(--ease); }
+  .motion .protocol.in li > :not(.node) { opacity: 1; transform: none; }
+  .motion .protocol.in .node { transform: none; background: var(--lime); }
+  .motion .protocol li:nth-child(1) > * { transition-delay: 200ms; }
+  .motion .protocol li:nth-child(2) > * { transition-delay: 600ms; }
+  .motion .protocol li:nth-child(3) > * { transition-delay: 1000ms; }
 
   /* Signature on hover: HUD brackets lock onto the card */
   .case, .ai-card { position: relative; }
@@ -400,6 +400,7 @@ a { color: inherit; }
     @media (min-width: 1025px) {
       .cases-meter { display: block; margin-top: -8px; margin-bottom: 28px; }
       .cases-meter span { display: block; height: 2px; background: var(--lime); transform-origin: left; transform: scaleX(0); animation: grow-x linear both; animation-timeline: --cases; animation-range: contain 0% contain 100%; }
+      @media (max-height: 900px) { .cases-meter { margin-bottom: 14px; } }
       .cases-meter::before { content: ""; display: block; height: 1px; margin-bottom: -1.5px; background: var(--line-2); }
     }
     /* Contact: the lime panel opens to full width as it arrives */
@@ -414,7 +415,7 @@ a { color: inherit; }
 @keyframes open-panel { from { clip-path: inset(0 5% 0 5% round 32px); } to { clip-path: inset(0 0 0 0 round 0); } }
 
 @media (prefers-reduced-motion: no-preference) and (max-width: 720px) {
-  .js .protocol::before { transform: scaleY(0); transform-origin: top; }
+  .motion .protocol::before { transform: scaleY(0); transform-origin: top; }
 }
 @media (max-width: 860px) { .spy { display: none; } }
 @media print { .js [data-reveal] *, .js [data-reveal] { opacity: 1 !important; transform: none !important; } }
